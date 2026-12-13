@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ماشین‌حساب قدرت خرید</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 30px 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 8px;
+            text-align: center;
+            font-size: 1.8em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 0.9em;
+        }
+
+        .input-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.9em;
+        }
+
+        input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            text-align: right;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .inflation-note {
+            font-size: 0.75em;
+            color: #999;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 11px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+            max-width: 150px;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-reset {
+            background: #e9ecef;
+            color: #333;
+            flex: 1;
+            max-width: 150px;
+        }
+
+        .btn-reset:hover {
+            background: #dee2e6;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            border-right: 4px solid #dc3545;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .summary-text {
+            background: #f8f9fa;
+            border: none;
+            color: #333;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            line-height: 1.7;
+            font-weight: 400;
+        }
+
+        .summary-text strong {
+            color: #667eea;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .results-section {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            max-width: 350px;
+            width: 100%;
+        }
+
+        .result-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95em;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .result-value {
+            color: white;
+            font-size: 2em;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .required-amount-section {
+            background: #d1ecf1;
+            border: 2px solid #17a2b8;
+            border-right: 4px solid #17a2b8;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .required-amount-section h3 {
+            color: #0c5460;
+            margin-bottom: 12px;
+            font-size: 1em;
+        }
+
+        .required-amount-box {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            border: 2px solid #17a2b8;
+        }
+
+        .required-amount-label {
+            color: #0c5460;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .required-amount-value {
+            color: #17a2b8;
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            white-space: nowrap;
+        }
+
+        .required-amount-note {
+            color: #0c5460;
+            font-size: 0.85em;
+            line-height: 1.6;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border: 2px solid #2196F3;
+            border-right: 4px solid #2196F3;
+            padding: 12px;
+            border-radius: 6px;
+            color: #1976D2;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            h1 {
+                font-size: 1.4em;
+            }
+
+            .input-section {
+                grid-template-columns: 1fr;
+                padding: 15px;
+                gap: 12px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn-calculate, .btn-reset {
+                max-width: none;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+
+            .result-card {
+                max-width: 100%;
+            }
+
+            .result-value {
+                font-size: 1.6em;
+            }
+
+            #resultsContainer {
+                display: flex;
+                flex-direction: column-reverse;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏦 ماشین‌حساب قدرت خرید</h1>
+        <p class="subtitle">تاثیر تورم بر قدرت خرید پول شما</p>
+
+        <div id="errorMessage" class="error-message"></div>
+
+        <div class="input-section">
+            <div class="input-group">
+                <label for="amount">مبلغ اولیه (تومان)</label>
+                <input type="text" id="amount" inputmode="numeric" value="۱۰۰۰۰۰۰" placeholder="۱۰۰۰۰۰۰">
+            </div>
+            <div class="input-group">
+                <label for="inflation">نرخ تورم سالانه (%)</label>
+                <input type="text" id="inflation" inputmode="decimal" value="۲۰" placeholder="۲۰">
+                <div class="inflation-note">نرخ فرضی؛ هر سال ثابت در نظر گرفته می‌شود</div>
+            </div>
+            <div class="input-group">
+                <label for="years">تعداد سال‌ها</label>
+                <input type="text" id="years" inputmode="numeric" value="۱۰" placeholder="۱۰">
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-calculate" onclick="calculatePurchasingPower()">📊 محاسبه</button>
+            <button class="btn-reset" onclick="resetForm()">🔄 پاک کردن</button>
+        </div>
+
+        <div id="resultsContainer" class="hidden">
+            <div id="summaryText" class="summary-text"></div>
+
+            <div class="results-section">
+                <div class="result-card">
+                    <div class="result-label">قدرت خرید بعد از تورم</div>
+                    <div class="result-value" id="finalPower">۰ <span style="font-size: 0.6em;">تومان</span></div>
+                </div>
+            </div>
+
+            <div id="requiredAmountSection" class="required-amount-section hidden">
+                <h3>🔒 برای حفظ قدرت خرید امروز</h3>
+                <div class="required-amount-box">
+                    <div class="required-amount-label">پولت باید به این مبلغ برسد:</div>
+                    <div class="required-amount-value" id="requiredAmount">۰ تومان</div>
+                    <div class="required-amount-note">
+                        تا بتوانی همان چیزهایی را که امروز می‌خری، در آن زمان هم بخری.
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="purchasingPowerChart"></canvas>
+            </div>
+
+            <div class="info-box">
+                <strong>💡 توضیح:</strong> نمودار بالا نشان می‌دهد قدرت خرید پول شما در طول سال‌ها با نرخ تورم ثابت چطور کاهش می‌یابد.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chartInstance = null;
+
+        // تبدیل ارقام فارسی و عربی به انگلیسی
+        function normalizeNumbers(str) {
+            const farsiNumbers = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            const arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            const englishNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            
+            let result = str.toString();
+            
+            for (let i = 0; i < 10; i++) {
+                result = result.replace(new RegExp(farsiNumbers[i], 'g'), englishNumbers[i]);
+                result = result.replace(new RegExp(arabicNumbers[i], 'g'), englishNumbers[i]);
+            }
+            
+            return result;
+        }
+
+        // جداسازی سه‌رقمی اعداد
+        function formatNumberInput(str) {
+            // حذف جداکننده‌های قدیمی
+            let cleaned = str.replace(/،/g, '').replace(/,/g, '');
+            
+            // تبدیل به اعداد انگلیسی
+            cleaned = normalizeNumbers(cleaned);
+            
+            // فقط اعداد بگیر
+            cleaned = cleaned.replace(/[^0-9]/g, '');
+            
+            if (!cleaned) return '';
+            
+            // تبدیل به اعداد فارسی
+            const englishNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            const farsiNumbers = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            
+            let farsiCleaned = cleaned;
+            for (let i = 0; i < 10; i++) {
+                farsiCleaned = farsiCleaned.replace(new RegExp(englishNumbers[i], 'g'), farsiNumbers[i]);
+            }
+            
+            // جداسازی سه‌رقمی
+            const reversed = farsiCleaned.split('').reverse().join('');
+            const parts = [];
+            for (let i = 0; i < reversed.length; i += 3) {
+                parts.push(reversed.substring(i, i + 3));
+            }
+            const formatted = parts.join('،').split('').reverse().join('');
+            
+            return formatted;
+        }
+
+        // بدست آوردن عدد از مبلغ فرمت‌شده
+        function parseFormattedNumber(str) {
+            let cleaned = str.replace(/،/g, '').replace(/,/g, '');
+            cleaned = normalizeNumbers(cleaned);
+            return parseFloat(cleaned) || 0;
+        }
+
+        // تبدیل اعداد انگلیسی به فارسی
+        function convertToFarsi(num) {
+            const englishNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            const farsiNumbers = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            
+            let str = num.toString();
+            for (let i = 0; i < 10; i++) {
+                str = str.replace(new RegExp(englishNumbers[i], 'g'), farsiNumbers[i]);
+            }
+            return str;
+        }
+
+        // هنگام تایپ در کادر مبلغ
+        document.addEventListener('DOMContentLoaded', function() {
+            const amountInput = document.getElementById('amount');
+            const inflationInput = document.getElementById('inflation');
+            const yearsInput = document.getElementById('years');
+
+            if (amountInput) {
+                amountInput.addEventListener('input', function(e) {
+                    const formatted = formatNumberInput(e.target.value);
+                    e.target.value = formatted;
+                });
+            }
+
+            if (inflationInput) {
+                inflationInput.addEventListener('input', function(e) {
+                    let cleaned = normalizeNumbers(e.target.value).replace(/[^0-9.]/g, '');
+                    // تبدیل به فارسی
+                    let farsi = '';
+                    for (let char of cleaned) {
+                        if (char === '.') {
+                            farsi += '.';
+                        } else {
+                            const idx = parseInt(char);
+                            farsi += ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'][idx];
+                        }
+                    }
+                    e.target.value = farsi;
+                });
+            }
+
+            if (yearsInput) {
+                yearsInput.addEventListener('input', function(e) {
+                    const formatted = formatNumberInput(e.target.value);
+                    e.target.value = formatted;
+                });
+            }
+        });
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = '❌ ' + message;
+            errorDiv.classList.add('show');
+            document.getElementById('resultsContainer').classList.add('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('errorMessage').classList.remove('show');
+        }
+
+        function calculatePurchasingPower() {
+            hideError();
+            
+            const amountInput = document.getElementById('amount').value.trim();
+            const inflationInput = document.getElementById('inflation').value.trim();
+            const yearsInput = document.getElementById('years').value.trim();
+
+            // Validation
+            if (!amountInput) {
+                showError('لطفاً مبلغ اولیه را وارد کنید');
+                return;
+            }
+            const amount = parseFormattedNumber(amountInput);
+            if (isNaN(amount) || amount <= 0) {
+                showError('مبلغ باید یک عدد مثبت باشد');
+                return;
+            }
+
+            if (!inflationInput) {
+                showError('لطفاً نرخ تورم سالانه را وارد کنید');
+                return;
+            }
+            let inflationRate = parseFormattedNumber(inflationInput);
+            if (isNaN(inflationRate) || inflationRate < 0 || inflationRate > 100) {
+                showError('نرخ تورم باید بین ۰ و ۱۰۰ درصد باشد');
+                return;
+            }
+            inflationRate = inflationRate / 100;
+
+            if (!yearsInput) {
+                showError('لطفاً تعداد سال‌ها را وارد کنید');
+                return;
+            }
+            const years = parseInt(parseFormattedNumber(yearsInput));
+            if (isNaN(years) || years <= 0) {
+                showError('تعداد سال‌ها باید یک عدد مثبت باشد');
+                return;
+            }
+
+            // Calculate purchasing power for each year
+            const yearData = [];
+            const powerData = [];
+            
+            for (let i = 0; i <= years; i++) {
+                yearData.push(convertToFarsi(i));
+                const power = amount / Math.pow(1 + inflationRate, i);
+                powerData.push(power);
+            }
+
+            // Final calculations
+            const finalPower = amount / Math.pow(1 + inflationRate, years);
+            const decrease = ((amount - finalPower) / amount) * 100;
+            const totalInflation = (Math.pow(1 + inflationRate, years) - 1) * 100;
+            const requiredAmount = amount * Math.pow(1 + inflationRate, years);
+
+            // Display results
+            const finalPowerFormatted = finalPower.toLocaleString('fa-IR', { maximumFractionDigits: 0 });
+            document.getElementById('finalPower').innerHTML = `${finalPowerFormatted} <span style="font-size: 0.6em;">تومان</span>`;
+            
+            // Add summary text
+            const summaryText = document.getElementById('summaryText');
+            const amountFormatted = amount.toLocaleString('fa-IR', { maximumFractionDigits: 0 });
+            const decreaseFormatted = Math.round(decrease);
+            const inflationPercent = Math.round(parseFormattedNumber(inflationInput));
+            summaryText.innerHTML = `
+                ${amountFormatted} تومان امروز، بعد از ${convertToFarsi(years)} سال با تورم ${convertToFarsi(inflationPercent)}٪ سالانه،
+                فقط به اندازهٔ <strong>${finalPowerFormatted} تومان</strong> امروز می‌تواند خرید کند (${convertToFarsi(decreaseFormatted)}٪ کاهش).
+            `;
+
+            // Show required amount section
+            const requiredAmountFormatted = requiredAmount.toLocaleString('fa-IR', { maximumFractionDigits: 0 });
+            document.getElementById('requiredAmount').textContent = requiredAmountFormatted + ' تومان';
+            document.getElementById('requiredAmountSection').classList.remove('hidden');
+
+            document.getElementById('resultsContainer').classList.remove('hidden');
+
+            // Create chart
+            createChart(yearData, powerData, amount);
+        }
+
+        function createChart(labels, data, initialAmount) {
+            const ctx = document.getElementById('purchasingPowerChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'قدرت خرید (تومان)',
+                            data: data,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: '#667eea',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'مبلغ اولیه (ثابت)',
+                            data: Array(labels.length).fill(initialAmount),
+                            borderColor: '#28a745',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            align: 'top',
+                            labels: {
+                                font: { size: 12 },
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y.toLocaleString('fa-IR', { maximumFractionDigits: 0 }) + ' تومان';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                font: { size: 10 }
+                            }
+                        },
+                        y: {
+                            beginAtZero: false,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('fa-IR', { maximumFractionDigits: 0 });
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('amount').value = '۱۰۰۰۰۰۰';
+            document.getElementById('inflation').value = '۲۰';
+            document.getElementById('years').value = '۱۰';
+            document.getElementById('resultsContainer').classList.add('hidden');
+            hideError();
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+        }
+
+        // Allow Enter key to calculate
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calculatePurchasingPower();
+            }
+        });
+    </script>
+</body>
+</html>
